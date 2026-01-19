@@ -79,11 +79,7 @@ public class PlayerScript : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		_rb.linearVelocity = new Vector3(
-				_moveInput.x * _moveSpeed,
-				_rb.linearVelocity.y,
-				_rb.linearVelocity.z
-		);
+		_rb.linearVelocity = new Vector3(_moveInput.x * _moveSpeed, _rb.linearVelocity.y, _rb.linearVelocity.z);
 
 		var force = new Vector3(_moveInput.x, 0f, _moveInput.y) * _moveForce;
 		var horizontalVelocity = new Vector3(_rb.linearVelocity.x, 0f, _rb.linearVelocity.z);

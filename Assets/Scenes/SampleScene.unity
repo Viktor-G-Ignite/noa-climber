@@ -314,6 +314,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -455,6 +456,25 @@ MonoBehaviour:
   _target: {fileID: 1169153389}
   _smoothTime: 0.2
   _yOffset: 3.5
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692706ca00ba3cd449404648e059c4e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TwoPlayerCamera
+  playerA: {fileID: 1169153389}
+  playerB: {fileID: 1691241392}
+  offset: {x: 0, y: 5, z: -10}
+  smoothTime: 0.25
+  minFOV: 40
+  maxFOV: 70
+  zoomLimiter: 10
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -949,6 +969,7 @@ GameObject:
   - component: {fileID: 1169153390}
   - component: {fileID: 1169153393}
   - component: {fileID: 1169153394}
+  - component: {fileID: 1169153395}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -1084,7 +1105,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1169153388}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca753d00f98dfe54ea1cef333c71dd89, type: 3}
   m_Name: 
@@ -1098,6 +1119,26 @@ MonoBehaviour:
   _moveForce: 20
   _maxSpeed: 6
   deviceId: 0
+--- !u!114 &1169153395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1169153388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaa0115b0fd1b144cb1ceca39e64189e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TarodevController.PlayerController
+  _stats: {fileID: 11400000, guid: fcd5e9b7f4e632b479e2d9442d8b3254, type: 2}
+  _groundCheckDistance: 0.1
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  deviceId: 0
+  _jumpHeld: 0
+  _jumpDown: 0
 --- !u!1 &1417921740
 GameObject:
   m_ObjectHideFlags: 0
@@ -1501,8 +1542,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _players:
-  - {fileID: 1169153394}
-  - {fileID: 1691241393}
+  - {fileID: 1169153395}
+  - {fileID: 1691241398}
   _menu: {fileID: 1463325673}
   _gameOver: {fileID: 850118878}
 --- !u!1 &1691241391
@@ -1519,6 +1560,7 @@ GameObject:
   - component: {fileID: 1691241395}
   - component: {fileID: 1691241394}
   - component: {fileID: 1691241393}
+  - component: {fileID: 1691241398}
   m_Layer: 0
   m_Name: Player 2
   m_TagString: Untagged
@@ -1548,7 +1590,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1691241391}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca753d00f98dfe54ea1cef333c71dd89, type: 3}
   m_Name: 
@@ -1667,6 +1709,26 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1691241391}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1691241398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691241391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaa0115b0fd1b144cb1ceca39e64189e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TarodevController.PlayerController
+  _stats: {fileID: 11400000, guid: fcd5e9b7f4e632b479e2d9442d8b3254, type: 2}
+  _groundCheckDistance: 0.1
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  deviceId: 0
+  _jumpHeld: 0
+  _jumpDown: 0
 --- !u!1 &1716816176
 GameObject:
   m_ObjectHideFlags: 0
@@ -1854,7 +1916,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2005706821
 Transform:
   m_ObjectHideFlags: 0

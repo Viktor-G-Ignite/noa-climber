@@ -1,10 +1,11 @@
 using System.Linq;
+using TarodevController;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
 	[SerializeField]
-	private PlayerScript[] _players;
+	private PlayerController[] _players;
 
 	[SerializeField]
 	private GameObject _menu;

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TarodevController
 {
@@ -10,16 +11,30 @@ namespace TarodevController
 	/// You can play and compete for best times here: https://tarodev.itch.io/extended-ultimate-2d-controller
 	/// If you hve any questions or would like to brag about your score, come to discord: https://discord.gg/tarodev
 	/// </summary>
-	[RequireComponent(typeof(Rigidbody), typeof(Collider))]
+	[RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
 	public class PlayerController : MonoBehaviour, IPlayerController
 	{
 		[SerializeField]
 		private ScriptableStats _stats;
 		private Rigidbody _rb;
-		private CapsuleCollider _col;
 		private FrameInput _frameInput;
 		private Vector2 _frameVelocity;
-		private bool _cachedQueryStartInColliders;
+
+		[SerializeField]
+		private float _groundCheckDistance = 0.1f;
+
+		[SerializeField]
+		private LayerMask _groundLayer;
+
+		private Vector2 _moveInput;
+		private PlayerActionControls _inputAction = null;
+
+		public int deviceId;
+
+		public bool _jumpHeld;
+		public bool _jumpDown;
+
+		private BoxCollider _col;
 
 		#region Interface
 
@@ -34,26 +49,71 @@ namespace TarodevController
 		private void Awake()
 		{
 			_rb = GetComponent<Rigidbody>();
-			_col = GetComponent<CapsuleCollider>();
-
-			_cachedQueryStartInColliders = Physics2D.queriesStartInColliders;
+			_col = GetComponent<BoxCollider>();
+			_inputAction = new PlayerActionControls();
 		}
 
 		private void Update()
 		{
 			_time += Time.deltaTime;
 			GatherInput();
+			_jumpDown = false;
+			_jumpHeld = false;
+		}
+
+		private void OnEnable()
+		{
+			_inputAction.Player.Jump.started += OnInput;
+			_inputAction.Player.Jump.canceled += OnInput;
+			_inputAction.Player.Jump.performed += OnInput;
+
+			_inputAction.Player.Move.started += OnInput;
+			_inputAction.Player.Move.canceled += OnInput;
+			_inputAction.Player.Move.performed += OnInput;
+
+			_inputAction.Player.Enable();
+		}
+
+		private void OnDisable()
+		{
+			_inputAction.Player.Jump.started -= OnInput;
+			_inputAction.Player.Jump.canceled -= OnInput;
+			_inputAction.Player.Jump.performed -= OnInput;
+
+			_inputAction.Player.Move.started -= OnInput;
+			_inputAction.Player.Move.canceled -= OnInput;
+			_inputAction.Player.Move.performed -= OnInput;
+
+			_inputAction.Player.Disable();
+		}
+
+		private void OnInput(InputAction.CallbackContext ctx)
+		{
+			if (ctx.control.device.deviceId == deviceId)
+			{
+				if (ctx.action == _inputAction.Player.Move)
+				{
+					_moveInput = _inputAction.Player.Move.ReadValue<Vector2>();
+				}
+				else if (ctx.action == _inputAction.Player.Jump)
+				{
+					if (ctx.performed)
+					{
+						_jumpDown = true;
+					}
+					_jumpHeld = ctx.ReadValue<float>() != 0;
+				}
+			}
 		}
 
 		private void GatherInput()
 		{
 			_frameInput = new FrameInput
 			{
-				JumpDown = Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.C),
-				JumpHeld = Input.GetButton("Jump") || Input.GetKey(KeyCode.C),
-				Move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"))
+				JumpDown = _jumpDown,
+				JumpHeld = _jumpHeld,
+				Move = _moveInput
 			};
-
 			if (_stats.SnapInput)
 			{
 				_frameInput.Move.x = Mathf.Abs(_frameInput.Move.x) < _stats.HorizontalDeadZoneThreshold ? 0 : Mathf.Sign(_frameInput.Move.x);
@@ -112,10 +172,87 @@ namespace TarodevController
 			//}
 
 			//Physics2D.queriesStartInColliders = _cachedQueryStartInColliders;
+
+			//var oldGroundState = _grounded;
+			//RaycastHit hit;
+			//if (Physics.Raycast(transform.position, Vector3.down, out hit, _groundCheckDistance + 0.6f, _groundLayer))
+			//{
+			//	_grounded = Vector3.Dot(hit.normal, Vector3.up) > 0.7f;
+			//}
+			//_grounded = false;
+			//if (_grounded != oldGroundState && _grounded == true)
+			//{
+			//	_bufferedJumpUsable = true;
+			//	_coyoteUsable = true;
+			//}
+			//else
+			//{
+			//	_bufferedJumpUsable = false;
+			//	_coyoteUsable = false;
+			//}
+			CheckGrounded3D();
+		}
+
+		void CheckGrounded3D()
+		{
+			Bounds bounds = _col.bounds;
+
+			// Shrink box slightly to avoid wall / self-intersections
+			Vector3 halfExtents = bounds.extents;
+			halfExtents.x *= 0.95f;
+			halfExtents.z *= 0.95f;
+
+			// Offset origin slightly so we don't start inside colliders
+			Vector3 origin = bounds.center + Vector3.up * 0.01f;
+
+			Quaternion rotation = transform.rotation;
+
+			// Ground & ceiling checks
+			bool groundHit = Physics.BoxCast(
+					origin,
+					halfExtents,
+					Vector3.down,
+					rotation,
+					_stats.GrounderDistance,
+					~_stats.PlayerLayer,
+					QueryTriggerInteraction.Ignore
+			);
+
+			bool ceilingHit = Physics.BoxCast(
+					origin,
+					halfExtents,
+					Vector3.up,
+					rotation,
+					_stats.GrounderDistance,
+					~_stats.PlayerLayer,
+					QueryTriggerInteraction.Ignore
+			);
+
+			// Hit a ceiling
+			if (ceilingHit)
+				_frameVelocity.y = Mathf.Min(0f, _frameVelocity.y);
+
+			// Landed on the ground
+			if (!_grounded && groundHit)
+			{
+				_grounded = true;
+				_coyoteUsable = true;
+				_bufferedJumpUsable = true;
+				_endedJumpEarly = false;
+
+				GroundedChanged?.Invoke(true, Mathf.Abs(_frameVelocity.y));
+			}
+			// Left the ground
+			else if (_grounded && !groundHit)
+			{
+				_grounded = false;
+				_frameLeftGrounded = _time;
+
+				GroundedChanged?.Invoke(false, 0f);
+			}
 		}
 
 		#endregion
-
 
 		#region Jumping
 
@@ -130,12 +267,20 @@ namespace TarodevController
 
 		private void HandleJump()
 		{
-			if (!_endedJumpEarly && !_grounded && !_frameInput.JumpHeld && _rb.linearVelocity.y > 0) _endedJumpEarly = true;
+			if (!_endedJumpEarly && !_grounded && !_frameInput.JumpHeld && _rb.linearVelocity.y > 0)
+			{
+				_endedJumpEarly = true;
+			}
+			
+			if (!_jumpToConsume && !HasBufferedJump)
+			{
+				return;
+			}
 
-			if (!_jumpToConsume && !HasBufferedJump) return;
-
-			if (_grounded || CanUseCoyote) ExecuteJump();
-
+			if (_grounded || CanUseCoyote)
+			{
+				ExecuteJump();
+			}
 			_jumpToConsume = false;
 		}
 
