@@ -315,16 +315,7 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
             ""id"": ""272f6d14-89ba-496f-b7ff-215263d3219f"",
             ""actions"": [
                 {
-                    ""name"": ""Start Game"",
-                    ""type"": ""Button"",
-                    ""id"": ""24830284-582b-47e4-b881-e05665453f29"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""Join Game"",
+                    ""name"": ""Any Button"",
                     ""type"": ""Button"",
                     ""id"": ""0187510c-0b3b-4ea8-92fa-2667d0d2b2e7"",
                     ""expectedControlType"": """",
@@ -336,45 +327,67 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
             ""bindings"": [
                 {
                     ""name"": """",
-                    ""id"": ""0e486435-a871-4e1c-bd9d-dfbbd700ad37"",
-                    ""path"": ""<Gamepad>/start"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Start Game"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""d924db1a-a825-46c7-b994-71da6763ea39"",
-                    ""path"": ""<Keyboard>/enter"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Start Game"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
                     ""id"": ""2307a28e-77bd-430e-9c5a-087cb8723923"",
                     ""path"": ""<Gamepad>/start"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Join Game"",
+                    ""action"": ""Any Button"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
                     ""id"": ""05168418-5c0b-4812-bd82-c3ef700d7357"",
-                    ""path"": ""<Keyboard>/enter"",
+                    ""path"": ""<Keyboard>/anyKey"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Join Game"",
+                    ""action"": ""Any Button"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a2ed3130-eaef-492d-b04e-711ea51d9530"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Any Button"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3c51733e-3316-4ab7-a6b8-55bc0c755a91"",
+                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Any Button"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5be5c38f-49d9-431f-88e2-181bd08fe87d"",
+                    ""path"": ""<Gamepad>/buttonSouth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Any Button"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c1dcf708-aba7-45d3-8862-afc9d1711344"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Any Button"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -451,8 +464,7 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
         m_Player_Jump = m_Player.FindAction("Jump", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
-        m_UI_StartGame = m_UI.FindAction("Start Game", throwIfNotFound: true);
-        m_UI_JoinGame = m_UI.FindAction("Join Game", throwIfNotFound: true);
+        m_UI_AnyButton = m_UI.FindAction("Any Button", throwIfNotFound: true);
     }
 
     ~@PlayerActionControls()
@@ -652,8 +664,7 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
     // UI
     private readonly InputActionMap m_UI;
     private List<IUIActions> m_UIActionsCallbackInterfaces = new List<IUIActions>();
-    private readonly InputAction m_UI_StartGame;
-    private readonly InputAction m_UI_JoinGame;
+    private readonly InputAction m_UI_AnyButton;
     /// <summary>
     /// Provides access to input actions defined in input action map "UI".
     /// </summary>
@@ -666,13 +677,9 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
         /// </summary>
         public UIActions(@PlayerActionControls wrapper) { m_Wrapper = wrapper; }
         /// <summary>
-        /// Provides access to the underlying input action "UI/StartGame".
+        /// Provides access to the underlying input action "UI/AnyButton".
         /// </summary>
-        public InputAction @StartGame => m_Wrapper.m_UI_StartGame;
-        /// <summary>
-        /// Provides access to the underlying input action "UI/JoinGame".
-        /// </summary>
-        public InputAction @JoinGame => m_Wrapper.m_UI_JoinGame;
+        public InputAction @AnyButton => m_Wrapper.m_UI_AnyButton;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -699,12 +706,9 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_UIActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_UIActionsCallbackInterfaces.Add(instance);
-            @StartGame.started += instance.OnStartGame;
-            @StartGame.performed += instance.OnStartGame;
-            @StartGame.canceled += instance.OnStartGame;
-            @JoinGame.started += instance.OnJoinGame;
-            @JoinGame.performed += instance.OnJoinGame;
-            @JoinGame.canceled += instance.OnJoinGame;
+            @AnyButton.started += instance.OnAnyButton;
+            @AnyButton.performed += instance.OnAnyButton;
+            @AnyButton.canceled += instance.OnAnyButton;
         }
 
         /// <summary>
@@ -716,12 +720,9 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UIActions" />
         private void UnregisterCallbacks(IUIActions instance)
         {
-            @StartGame.started -= instance.OnStartGame;
-            @StartGame.performed -= instance.OnStartGame;
-            @StartGame.canceled -= instance.OnStartGame;
-            @JoinGame.started -= instance.OnJoinGame;
-            @JoinGame.performed -= instance.OnJoinGame;
-            @JoinGame.canceled -= instance.OnJoinGame;
+            @AnyButton.started -= instance.OnAnyButton;
+            @AnyButton.performed -= instance.OnAnyButton;
+            @AnyButton.canceled -= instance.OnAnyButton;
         }
 
         /// <summary>
@@ -857,18 +858,11 @@ public partial class @PlayerActionControls: IInputActionCollection2, IDisposable
     public interface IUIActions
     {
         /// <summary>
-        /// Method invoked when associated input action "Start Game" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Any Button" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnStartGame(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "Join Game" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnJoinGame(InputAction.CallbackContext context);
+        void OnAnyButton(InputAction.CallbackContext context);
     }
 }

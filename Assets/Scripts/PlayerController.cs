@@ -15,10 +15,10 @@ namespace TarodevController
 	public class PlayerController : MonoBehaviour, IPlayerController
 	{
 		[SerializeField]
+		private string _name;
+
+		[SerializeField]
 		private ScriptableStats _stats;
-		private Rigidbody _rb;
-		private FrameInput _frameInput;
-		private Vector2 _frameVelocity;
 
 		[SerializeField]
 		private float _groundCheckDistance = 0.1f;
@@ -26,13 +26,26 @@ namespace TarodevController
 		[SerializeField]
 		private LayerMask _groundLayer;
 
+		[SerializeField]
+		private GameObject _eye;
+
+		[SerializeField]
+		private Vector3 _startPosition;
+
+		[SerializeField]
+		private GameObject _otherPlayer;
+
+		private Rigidbody _rb;
+		private FrameInput _frameInput;
+		private Vector2 _frameVelocity;
+
 		private Vector2 _moveInput;
 		private PlayerActionControls _inputAction = null;
 
 		public int deviceId;
 
-		public bool _jumpHeld;
-		public bool _jumpDown;
+		private bool _jumpHeld;
+		private bool _jumpDown;
 
 		private BoxCollider _col;
 
@@ -71,11 +84,21 @@ namespace TarodevController
 			_inputAction.Player.Move.canceled += OnInput;
 			_inputAction.Player.Move.performed += OnInput;
 
+			_inputAction.Player.Attack.performed += OnInput;
+
 			_inputAction.Player.Enable();
+
+			_rb.linearVelocity = Vector3.zero;
+			_rb.angularVelocity = Vector3.zero;
+			_rb.Sleep();
+
+			transform.position = _startPosition;
 		}
 
 		private void OnDisable()
 		{
+			_inputAction.Player.Disable();
+
 			_inputAction.Player.Jump.started -= OnInput;
 			_inputAction.Player.Jump.canceled -= OnInput;
 			_inputAction.Player.Jump.performed -= OnInput;
@@ -84,16 +107,44 @@ namespace TarodevController
 			_inputAction.Player.Move.canceled -= OnInput;
 			_inputAction.Player.Move.performed -= OnInput;
 
-			_inputAction.Player.Disable();
+			_inputAction.Player.Attack.performed -= OnInput;
+		}
+
+		private void OnTriggerEnter(Collider other)
+		{
+			GameManager.Instance.Winner = _name;
+			GameManager.Instance.SetGameState(GameManager.GameState.GameOver);
 		}
 
 		private void OnInput(InputAction.CallbackContext ctx)
 		{
-			if (ctx.control.device.deviceId == deviceId)
+			if (ctx.control.device.deviceId == deviceId && GameManager.Instance.State == GameManager.GameState.Running)
 			{
-				if (ctx.action == _inputAction.Player.Move)
+				if (ctx.action == _inputAction.Player.Attack)
+				{
+					Debug.Log("Attack!");
+					var dx = _otherPlayer.transform.position.x - transform.position.x;
+					if (Mathf.Abs(dx) > 1.0f)
+					{
+						return;
+					}
+					var rb = _otherPlayer.GetComponent<Rigidbody>();
+					if (!rb)
+					{
+						return;
+					}
+					var horizontalDir = Mathf.Sign(dx);
+					var forceDir = new Vector3(horizontalDir, 0.4f, 0f).normalized;
+					rb.AddForce(forceDir * 8f, ForceMode.Impulse);
+				}
+				else if (ctx.action == _inputAction.Player.Move)
 				{
 					_moveInput = _inputAction.Player.Move.ReadValue<Vector2>();
+					if (_moveInput != Vector2.zero)
+					{
+						var newX = _moveInput.x > 0 ? 0.25f : -0.25f;
+						_eye.transform.localPosition = new Vector3(newX, _eye.transform.localPosition.y, _eye.transform.localPosition.z);
+					}
 				}
 				else if (ctx.action == _inputAction.Player.Jump)
 				{
@@ -129,13 +180,16 @@ namespace TarodevController
 
 		private void FixedUpdate()
 		{
-			CheckCollisions();
+			if (GameManager.Instance.State == GameManager.GameState.Running)
+			{
+				CheckCollisions();
 
-			HandleJump();
-			HandleDirection();
-			HandleGravity();
+				HandleJump();
+				HandleDirection();
+				HandleGravity();
 
-			ApplyMovement();
+				ApplyMovement();
+			}
 		}
 
 		#region Collisions
@@ -145,57 +199,7 @@ namespace TarodevController
 
 		private void CheckCollisions()
 		{
-			//Physics2D.queriesStartInColliders = false;
-
-			//// Ground and Ceiling
-			//bool groundHit = Physics.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0, Vector2.down, _stats.GrounderDistance, ~_stats.PlayerLayer);
-			//bool ceilingHit = Physics.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0, Vector2.up, _stats.GrounderDistance, ~_stats.PlayerLayer);
-
-			//// Hit a Ceiling
-			//if (ceilingHit) _frameVelocity.y = Mathf.Min(0, _frameVelocity.y);
-
-			//// Landed on the Ground
-			//if (!_grounded && groundHit)
-			//{
-			//	_grounded = true;
-			//	_coyoteUsable = true;
-			//	_bufferedJumpUsable = true;
-			//	_endedJumpEarly = false;
-			//	GroundedChanged?.Invoke(true, Mathf.Abs(_frameVelocity.y));
-			//}
-			//// Left the Ground
-			//else if (_grounded && !groundHit)
-			//{
-			//	_grounded = false;
-			//	_frameLeftGrounded = _time;
-			//	GroundedChanged?.Invoke(false, 0);
-			//}
-
-			//Physics2D.queriesStartInColliders = _cachedQueryStartInColliders;
-
-			//var oldGroundState = _grounded;
-			//RaycastHit hit;
-			//if (Physics.Raycast(transform.position, Vector3.down, out hit, _groundCheckDistance + 0.6f, _groundLayer))
-			//{
-			//	_grounded = Vector3.Dot(hit.normal, Vector3.up) > 0.7f;
-			//}
-			//_grounded = false;
-			//if (_grounded != oldGroundState && _grounded == true)
-			//{
-			//	_bufferedJumpUsable = true;
-			//	_coyoteUsable = true;
-			//}
-			//else
-			//{
-			//	_bufferedJumpUsable = false;
-			//	_coyoteUsable = false;
-			//}
-			CheckGrounded3D();
-		}
-
-		void CheckGrounded3D()
-		{
-			Bounds bounds = _col.bounds;
+			var bounds = _col.bounds;
 
 			// Shrink box slightly to avoid wall / self-intersections
 			Vector3 halfExtents = bounds.extents;
@@ -208,30 +212,14 @@ namespace TarodevController
 			Quaternion rotation = transform.rotation;
 
 			// Ground & ceiling checks
-			bool groundHit = Physics.BoxCast(
-					origin,
-					halfExtents,
-					Vector3.down,
-					rotation,
-					_stats.GrounderDistance,
-					~_stats.PlayerLayer,
-					QueryTriggerInteraction.Ignore
-			);
-
-			bool ceilingHit = Physics.BoxCast(
-					origin,
-					halfExtents,
-					Vector3.up,
-					rotation,
-					_stats.GrounderDistance,
-					~_stats.PlayerLayer,
-					QueryTriggerInteraction.Ignore
-			);
+			var groundHit = Physics.BoxCast(origin, halfExtents, Vector3.down, rotation, _stats.GrounderDistance, ~_stats.PlayerLayer, QueryTriggerInteraction.Ignore);
+			var ceilingHit = Physics.BoxCast(origin, halfExtents, Vector3.up, rotation, _stats.GrounderDistance, ~_stats.PlayerLayer, QueryTriggerInteraction.Ignore);
 
 			// Hit a ceiling
 			if (ceilingHit)
+			{
 				_frameVelocity.y = Mathf.Min(0f, _frameVelocity.y);
-
+			}
 			// Landed on the ground
 			if (!_grounded && groundHit)
 			{
@@ -247,10 +235,11 @@ namespace TarodevController
 			{
 				_grounded = false;
 				_frameLeftGrounded = _time;
-
 				GroundedChanged?.Invoke(false, 0f);
 			}
 		}
+
+
 
 		#endregion
 
@@ -271,7 +260,7 @@ namespace TarodevController
 			{
 				_endedJumpEarly = true;
 			}
-			
+
 			if (!_jumpToConsume && !HasBufferedJump)
 			{
 				return;

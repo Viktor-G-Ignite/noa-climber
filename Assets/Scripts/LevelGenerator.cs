@@ -12,14 +12,13 @@ public class LevelGenerator : MonoBehaviour
 
 	private float[] _xPositions = { -4f, -2.0f, 0.0f, 2.0f, 4.0f };
 
-	private void Start()
+	public void GenerateLevel()
 	{
-		GenerateLevel();
-	}
-
-	private void GenerateLevel()
-	{
-		var currentY = -5.5f;
+		foreach (Transform child in _platformContainer)
+		{
+			Destroy(child.gameObject);
+		}
+		var currentY = -1.5f;
 		var previousX = 0f;
 
 		for (int i = 0; i < _platformCount; i++)
